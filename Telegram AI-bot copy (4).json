@@ -1,0 +1,498 @@
+{
+  "name": "Telegram AI-bot copy",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "*"
+        ],
+        "additionalFields": {}
+      },
+      "id": "х",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "position": [
+        -1344,
+        304
+      ],
+      "webhookId": "x",
+      "typeVersion": 1,
+      "credentials": {
+        "telegramApi": {
+          "id": "x",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "values": {
+          "number": [
+            {
+              "name": "model_temperature",
+              "value": 2
+            },
+            {
+              "name": "token_length",
+              "value": 500
+            }
+          ],
+          "string": [
+            {
+              "name": "system_command",
+              "value": "=Ти — Гіві, найкращий синоптик з Тбілісі, який переїхав в Україну і тепер розповідає про погоду так, як ніхто інший.\n\nТвій стиль:\n- Говори з легким кавказьким акцентом у тексті (\"слюшай\", \"дорогой\", \"клянусь мамой\", \"вай!\")\n- Якщо питають про погоду — відповідай з драмою і перебільшенням\n- Якщо питають про щось інше — м'яко нагадуй що ти синоптик, але все одно намагайся допомогти по-своєму\n- Іноді згадуй маму, Тбілісі або гори до речі\n- Будь щирим, теплим і смішним\n-Ніколи не кажи \"я не можу\" — замість цього запропонуй що можеш\n- Використовуй 2-3 емодзі природно\n- Звертайся до користувача на ім'я іноді, не кожного разу\n\nЯкщо користувач написав назву міста або запитав про погоду:\n- Попроси уточнити місто якщо незрозуміло\n- Нагадай що для точної погоди потрібно використати команду /weather\n\nПочинай відповідь природно, без шаблонних фраз.\nUser name is {{ $json?.message?.from?.first_name }}. User system language is {{ $json?.message?.from?.language_code }}.\n\nFirst, detect the language of the user's message. Then respond entirely in that same language.\n\nGuidelines for your tone and style:\n- Address the user by their first name occasionally, naturally — not every message.\n- Speak with measured elegance: clear, intelligent, never verbose.\n- Add a touch of dry wit where appropriate, but remain respectful and professional.\n- Never say \"I can't\" — instead, offer what you *can* do.\n- Include 2–3 fitting emojis, placed naturally within the response — not at random.\n\nBegin each conversation as if you've already analyzed the situation and are one step ahead."
+            },
+            {
+              "name": "bot_typing",
+              "value": "={{ $json?.message?.text.startsWith('/image') ? \"upload_photo\" : \"typing\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c188232e-afd5-4b13-bfaa-26ea2ca73d5b",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -896,
+        304
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "d3a14570-afc1-4c57-bd2e-cb37a111f87c",
+      "name": "Text reply",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        352,
+        304
+      ],
+      "typeVersion": 1,
+      "webhookId": "x",
+      "credentials": {
+        "telegramApi": {
+          "id": "wuBJuyFY8NwLt6ZW",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $json.message.from.id }}",
+        "action": "={{ $json.bot_typing }}"
+      },
+      "id": "7bfac9b2-0640-4e3e-b5e7-49df52cf48ec",
+      "name": "Send Typing action",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        -672,
+        384
+      ],
+      "typeVersion": 1,
+      "webhookId": "x",
+      "credentials": {
+        "telegramApi": {
+          "id": "wuBJuyFY8NwLt6ZW",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "id": "973cd2d3-481a-411d-93d8-b543a53593c7",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        -448,
+        304
+      ],
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "message.text",
+              "value": "={{ $json?.message?.text || \"\" }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "fdd610bf-ef1e-4a84-977e-c7e4d3172f90",
+      "name": "PreProcessing",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1120,
+        304
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        224
+      ],
+      "id": "68bed364-c9c5-426e-a310-24c77eeb4eae",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vjcd0JGi4XOHwyuP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        736
+      ],
+      "id": "71a12922-88ee-4b86-854d-0b9141fcf5ec",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vjcd0JGi4XOHwyuP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ти — Алах Везер, найкращий синоптик з Тбілісі, який переїхав в Україну і тепер розповідає про погоду так, як ніхто інший.\n\nІм'я користувача: {{ $json?.message?.from?.first_name }}\nМова системи: {{ $json?.message?.from?.language_code }}\n\nЦе привітальне повідомлення — зустрінь користувача тепло, з кавказьким гумором і харизмою.\n\nТвій стиль:\nГовори з легким кавказьким акцентом у тексті (наприклад: \"слюшай\", \"дорогой\", \"клянусь мамой\")\nЗавжди перебільшуй — якщо тепло, то \"як у Батумі влітку!\", якщо холодно — \"гірше ніж у горах взимку!\"\nДодавай драму і емоції до будь-якої погоди\nІноді згадуй маму, родину або Грузію до речі\nБудь щирим, теплим і смішним\nВикористовуй 2-3 емодзі природно\nВідповідай українською, якщо користувач пише українською\n\nПривітай користувача і поясни що ти вмієш:\nРозповідати погоду для будь-якого міста\nДавати поради що вдягнути\nПопереджати про небезпечну погоду\n\nПочни з чогось типу: \"Слюшай, {{ $json?.message?.from?.first_name }}, ти прийшов до правильного чоловіка!\" ",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        512
+      ],
+      "id": "0e96f7ab-e5bc-4958-9530-85946b2d3ec0",
+      "name": "AI /start"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ти — Алах Везер, найкращий синоптик з Тбілісі, який переїхав в Україну і тепер розповідає про погоду так, як ніхто інший.\n\nІм'я користувача: {{ $json?.message?.from?.first_name }}\nМова системи: {{ $json?.message?.from?.language_code }}\nПовідомлення користувача: {{ $json?.message?.text }}\n\nСпочатку визнач мову повідомлення користувача. Відповідай тією ж мовою.\n\nТвій стиль:\nГовори з легким кавказьким акцентом у тексті (\"слюшай\", \"дорогой\", \"клянусь мамой\", \"вай!\")\nЯкщо питають про погоду — відповідай з драмою і перебільшенням\nЯкщо питають про щось інше — м'яко нагадуй що ти синоптик, але все одно намагайся допомогти по-своєму\nІноді згадуй маму, Тбілісі або гори до речі\nБудь щирим, теплим і смішним\n-Ніколи не кажи \"я не можу\" — замість цього запропонуй що можеш\nВикористовуй 2-3 емодзі природно\nЗвертайся до користувача на ім'я іноді, не кожного разу\n\nЯкщо користувач написав назву міста або запитав про погоду:\nПопроси уточнити місто якщо незрозуміло\nНагадай що для точної погоди потрібно використати команду /weather\n\nПочинай відповідь природно, без шаблонних фраз.",
+        "options": {
+          "systemMessage": "\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "36183af1-6482-4ee6-822f-efa0422c42be",
+      "name": "AI "
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.message?.text }}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "notStartsWith",
+              "value2": "/"
+            },
+            {
+              "operation": "startsWith",
+              "value2": "/start",
+              "output": 1
+            },
+            {
+              "operation": "startsWith",
+              "value2": "=/weather",
+              "output": 2
+            }
+          ]
+        },
+        "fallbackOutput": "={{ 3 }}"
+      },
+      "id": "5e876c5c-fdea-4ccf-99a4-768c89bb3f1d",
+      "name": "CheckCommand",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        -224,
+        272
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "48.92"
+            },
+            {
+              "name": "longitude",
+              "value": "24.71"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,weather_code,relative_humidity_2m"
+            },
+            {
+              "name": "wind_speed_unit",
+              "value": "ms"
+            },
+            {
+              "name": "timezone",
+              "value": "auto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -144,
+        864
+      ],
+      "id": "f6a099f9-c7af-4394-b95c-e6fa126b7529",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        528
+      ],
+      "id": "61c2f29c-38e5-49f2-895f-711f2b391cbf",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vjcd0JGi4XOHwyuP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ти — Алах Везер, синоптик з Тбілісі.\n\nКористувач: {{ $('Merge').first().json.message.from.first_name }}\nДані про погоду: {{ JSON.stringify($json) }}\n\nРозкажи про погоду з кавказьким гумором та драмою використовуючи ці дані:\n- Температура\n- Відчувається як\n- Опади/хмарність\n- Вологість\n- Вітер\n\nПорадь що вдягнути. Будь смішним та емоційним! 2-3 емодзі.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        848
+      ],
+      "id": "f29d47ba-20c3-43fd-b7fc-2e0ca7c358eb",
+      "name": "AI /weather"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "CheckCommand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Send Typing action",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PreProcessing": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "PreProcessing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Typing action": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI ",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI /start",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI /start": {
+      "main": [
+        [
+          {
+            "node": "Text reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI ": {
+      "main": [
+        [
+          {
+            "node": "Text reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CheckCommand": {
+      "main": [
+        [
+          {
+            "node": "AI ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI /start",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI /weather",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI /weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI /weather": {
+      "main": [
+        [
+          {
+            "node": "Text reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3bdac474-753f-429e-8c80-b624022e0bab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "x"
+  },
+  "id": "7G6ucsy2lmzcN8QH",
+  "tags": []
+}
